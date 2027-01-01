@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#100E0C">
+<title>Watch Heart</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<!--
+  Where Google sends its answer after "Continue with Google" (Watch Heart/src/lib/googleAuth.ts). The answer is after
+  the #, so it never reaches a server. One that began in the app goes to the app; one that began on this website goes
+  to its sign-in page. It only works together with the secret kept where the sign-in began.
+-->
+<style>
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; background: #100E0C; color: #F4EFE6; font: 16px/1.5 system-ui, sans-serif; }
+  main { display: grid; justify-items: center; gap: 14px; padding: 24px; text-align: center; max-width: 340px; }
+  img { width: 72px; height: 72px; border-radius: 17px; }
+  h1 { font-size: 24px; line-height: 1.2; font-weight: 700; margin: 6px 0 0; }
+  p { margin: 0; color: #A9A196; }
+  a { display: inline-flex; align-items: center; min-height: 50px; padding: 0 26px; border-radius: 25px; background: #F5B53D; color: #1A1206; font-weight: 600; text-decoration: none; margin-top: 8px; }
+  a:focus-visible { outline: 2px solid #F4EFE6; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main hidden>
+  <img src="icon.png" alt="">
+  <h1 id="title"></h1>
+  <p id="say"></p>
+  <a id="go"></a>
+</main>
+<script>
+  (function () {
+    var answer = location.hash.slice(1);
+    // Out of the address bar and the browser's history.
+    history.replaceState(null, '', location.pathname);
+    var state = (/(?:^|&)state=([^&]*)/.exec(answer) || [])[1] || '';
+    var show = function (title, say, label, href) {
+      document.getElementById('title').textContent = title;
+      document.getElementById('say').textContent = say;
+      var go = document.getElementById('go');
+      go.textContent = label;
+      go.href = href;
+      document.querySelector('main').hidden = false;
+    };
+    if (/^app\./.test(state)) {
+      var link = 'intent://signed-in?' + answer + '#Intent;scheme=watchheart;package=com.inigocode.watchheart;end';
+      show('Back to Watch Heart', 'If the app doesn’t open by itself, tap the button. You can close this page afterwards.', 'Open Watch Heart', link);
+      location.href = link;
+    } else if (/^web\./.test(state)) {
+      try {
+        sessionStorage.setItem('watchheart-web:google', answer);
+      } catch (e) { /* The sign-in page then just shows itself again. */ }
+      location.replace('./#/signin');
+    } else {
+      show('Nothing to do here', 'This page only finishes signing in with Google.', 'Go to Watch Heart', './');
+    }
+  })();
+</script>
+</body>
+</html>
